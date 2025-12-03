@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Birthday Blessings</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --emerald: #011c16;
+            --emerald-card: #022c22;
+            --gold: #d4af37;
+            --gold-light: #fcd34d;
+            --cream: #fbfbfa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: black;
+            font-family: 'Playfair Display', serif;
+            /* Use dvh for mobile browsers to handle address bars */
+            min-height: 100vh;
+            min-height: 100dvh; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background-color 1.5s ease;
+            /* Disable pull-to-refresh on mobile */
+            overscroll-behavior: none;
+        }
+
+        body.lit { background-color: var(--emerald); }
+
+        /* --- Animated Background Lanterns --- */
+        .lanterns-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .lantern-bg {
+            position: absolute;
+            bottom: -100px;
+            opacity: 0.3;
+            animation: riseUp var(--duration) linear infinite;
+            color: var(--gold);
+        }
+        @keyframes riseUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            100% { transform: translateY(-120vh) scale(0.8); opacity: 0; }
+        }
+
+        /* --- Ripple Effect --- */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid var(--gold-light);
+            animation: ripple-anim 0.8s linear forwards;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0;
+        }
+        @keyframes ripple-anim {
+            0% { transform: scale(0); opacity: 0.6; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        /* --- Intro Screen --- */
+        .intro {
+            position: fixed; inset: 0;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 50;
+            transition: opacity 0.8s ease;
+            cursor: pointer;
+            background: radial-gradient(circle, rgba(2,44,34,0.8), #000);
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .intro-lantern {
+            width: 80px; height: 80px;
+            color: var(--gold);
+            filter: drop-shadow(0 0 15px rgba(212,175,55,0.5));
+            animation: floatLantern 3s ease-in-out infinite;
+        }
+        @keyframes floatLantern { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        
+        /* --- Card 3D Container --- */
+        .card-container {
+            width: 92%; 
+            max-width: 600px;
+            /* Adjust height for mobile */
+            max-height: 90dvh;
+            perspective: 1000px;
+            opacity: 0; transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 10;
+        }
+        .card-container.show { opacity: 1; transform: translateY(0); }
+
+        .card {
+            background: rgba(2, 44, 34, 0.9);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 24px;
+            padding: 6px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .inner-border {
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 20px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0) 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Typography --- */
+        .basmala {
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem; /* Smaller for mobile */
+            color: var(--gold);
+            margin-bottom: 0.2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .greeting {
+            font-family: 'Amiri', serif;
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .main-title {
+            background: linear-gradient(to right, #fff, var(--gold-light), #fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        /* --- Poem Scroll Area --- */
+        .poem-area {
+            font-family: 'Amiri', serif;
+            color: #e2e8f0;
+            line-height: 2.2;
+            font-size: 1.1rem;
+            white-space: pre-line;
+            /* Dynamic height for mobile scrolling */
+            flex-grow: 1;
+            min-height: 150px;
+            max-height: 40vh; 
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
+            border-top: 1px solid rgba(212,175,55,0.2);
+            border-bottom: 1px solid rgba(212,175,55,0.2);
+            padding: 1rem 0.5rem;
+            margin-bottom: 1rem;
+            direction: rtl;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+        
+        .poem-area::-webkit-scrollbar { width: 3px; }
+        .poem-area::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; opacity: 0.5; }
+
+        /* --- Features & Wisdom --- */
+        .features-grid {
+            display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+            margin-bottom: 1rem;
+            direction: rtl;
+        }
+        
+        .action-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-family: 'Amiri', serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex; align-items: center; gap: 6px;
+            /* Better touch target */
+            min-height: 40px;
+        }
+        .action-btn:active { transform: scale(0.95); background: rgba(212, 175, 55, 0.1); }
+
+        .wisdom-box {
+            min-height: 50px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+            font-family: 'Amiri', serif;
+            font-size: 1rem;
+            font-style: italic;
+            margin: 0.5rem 0;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s;
+        }
+        .wisdom-box.visible { opacity: 1; transform: translateY(0); }
+
+        /* --- Dua Buttons --- */
+        .dua-btn-group {
+            display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+            padding-top: 1rem;
+        }
+        .dua-btn {
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border-radius: 50px;
+            background: transparent;
+            color: rgba(255,255,255,0.8);
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            min-height: 35px; /* Touch friendly */
+            transition: 0.2s;
+        }
+        .dua-btn:active { background: var(--gold); color: #000; }
+
+        /* --- Floating Elements --- */
+        .ameen-float {
+            position: fixed;
+            color: var(--gold-light);
+            font-family: 'Amiri', serif;
+            font-weight: bold;
+            font-size: 1.5rem;
+            pointer-events: none;
+            animation: floatUp 2s forwards;
+            z-index: 1000;
+            text-shadow: 0 0 5px #000;
+        }
+        
+        .flower-bloom {
+            position: fixed;
+            font-size: 3rem;
+            pointer-events: none;
+            animation: growFade 2s ease-out forwards;
+            z-index: 1001;
+        }
+
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-80px); } }
+        @keyframes growFade { 0% { opacity: 0; transform: scale(0.5); } 50% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.5) translateY(-50px); } }
+
+        /* --- Desktop Specifics (Make it look good on PC too) --- */
+        @media (min-width: 768px) {
+            .card-container { width: 80%; max-height: none; }
+            .basmala { font-size: 2.5rem; }
+            .poem-area { max-height: 50vh; font-size: 1.2rem; }
+            .action-btn:hover { background: var(--gold); color: var(--emerald); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lanterns-container" id="lanternsBg"></div>
+
+    <!-- Intro -->
+    <div class="intro" id="intro" onclick="startExperience()">
+        <svg class="intro-lantern" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L12 5M12 22L12 19M12 5C8 5 6 8 6 12C6 16 8 19 12 19C16 19 18 16 18 12C18 8 16 5 12 5Z" />
+            <path d="M12 9L12 15" stroke-opacity="0.5" />
+            <path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" stroke="var(--gold-light)" stroke-width="0.5" />
+        </svg>
+        <div style="margin-top: 1.5rem; color: var(--gold-light); font-family: 'Amiri', serif; font-size: 1.5rem; text-shadow: 0 0 10px var(--gold);">
+            اضغط لفتح الرسالة
+        </div>
+        <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-top: 8px;">(Tap Screen)</div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card-container" id="cardContainer">
+        <div class="card" id="tiltCard">
+            <div class="inner-border">
+                
+                <div class="basmala">بسم الله الرحمن الرحيم</div>
+                <div class="greeting">السلام عليكم ورحمة الله وبركاته</div>
+                <div class="main-title">Happy Birthday</div>
+
+                <div class="features-grid">
+                    <button class="action-btn" onclick="revealWisdom()">
+                        <span>📖</span> حكمة الأم
+                    </button>
+                    <button class="action-btn" onclick="giftFlower(event)">
+                        <span>🌹</span> إهداء وردة
+                    </button>
+                </div>
+
+                <div id="wisdomBox" class="wisdom-box"></div>
+
+                <div class="poem-area">
+                    <strong style="color: var(--gold); font-size: 1.4rem; display: block; margin-bottom: 1rem; text-align: center;">"نورها ذو التسعة"</strong>
+لأمّ التِسعة
+ليست شعلةً واحدة—بل تسعًا،
+
+كلُّ طفلٍ شرارةٌ استخرجَتها من العتمة،
+كوكبةٌ وُلدت من أنفاسها،
+تدور حول دفءِ قلبها.
+
+يديها—أنهكتهما صرخات منتصف الليل،
+والركبُ المجروحة، والشَّعر المتشابك،
+والوجباتُ المجهزة مع دعواتٍ هامسة،
+وتهويداتٌ تُنشد في هواءٍ مُتعب—
+ومع ذلك، ما زالتا تنهضان—وتحملان—وتَشفِيان—وتُصلِحان،
+كالجذور التي ترفع أعظم شجرة
+من أرضٍ متصدعة إلى امتداد السماء.
+
+تسعةُ أسماءٍ تحملها في صدرها،
+لا كعبء—بل كأجنحة.
+كلُّ ضحكةٍ: جرسٌ في كاتدرائية صمتها.
+كلُّ عثرةٍ: درسٌ تُحوّله إلى نعمة.
+كلُّ حلمٍ: بذرةٌ تسقيها بعد الغروب،
+وبعد أن يخبو نورُها إلى جمرات.
+
+تعرفُ كيمياء المحبة:
+كيف تتحول شطيرةٌ واحدة إلى تسع حصص،
+وكيف يمتدُّ عناقٌ واحد ليصبح مأوى،
+وكيف يظلّ "أنا أؤمن بك"
+يتردد عبر السنين—وعبر الإخفاقات—وعبر الانتصارات—
+حتى يقف أبناؤها شامخين،
+لا بالرغم من العالم—
+بل بفضلها.
+
+لقد كتب الزمن حكايته على وجهها—
+خطوطٌ كأنهارٍ ترسم الإخلاص،
+وخيوطُ فضةٍ تُتوّج رأسها كضوء النجوم—
+دليلٌ على أنها لم تمنح أجزاءً من نفسها،
+بل طبقات—عميقة وصادقة—
+كالأرض التي تهب ذاتها للغابة.
+
+تسعُ أرواحٍ تناديها "وطنًا".
+ليس مكانًا—بل حضورًا.
+ليس كلمة—بل عالمًا.
+
+وعندما يأتي الهدوء أخيرًا—
+حين يَهْدأ صدى البيت،
+ولا تعود الأحذية الصغيرة تعمّر الممر—
+يبقى حبُّها:
+غيرَ منقوص—
+بل متضاعفًا،
+مشعًّا،
+أبديًا—
+شمسًا لا تغرب،
+لأنها تعيش فيهم.
+
+أنتِ لستِ أمًا فقط.
+أنتِ أولُ أغنيةٍ عرفوها.
+البوصلةُ في كلّ عاصفة.
+المعجزةُ الهادئة
+التي حوّلت الفوضى إلى عائلة،
+والمحبة إلى إرث.
+                </div>
+
+                <div class="dua-btn-group" dir="rtl">
+                    <button class="dua-btn" onclick="sendDua(this)">❤️ دوام الصحة</button>
+                    <button class="dua-btn" onclick="sendDua(this)">✨ البركة</button>
+                    <button class="dua-btn" onclick="sendDua(this)">🕌 الجنة</button>
+                    <button class="dua-btn" onclick="sendDua(this)">🤲 السعادة</button>
+                </div>
+
+                <div style="margin-top: 1rem; color: #64748b; font-size: 0.8rem; letter-spacing: 1px;">
+                    [اسمك هنا]
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        // 1. Lanterns Background
+        const lanternsContainer = document.getElementById('lanternsBg');
+        const svgs = [
+            `<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="30"><path d="M12 2L15 8H9L12 2M12 22L15 16H9L12 22M9 8V16H15V8H9Z"/></svg>`,
+            `<svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10"><circle cx="12" cy="12" r="6"/></svg>`
+        ];
+        for(let i=0; i<12; i++) {
+            const el = document.createElement('div');
+            el.innerHTML = svgs[i % 2];
+            el.className = 'lantern-bg';
+            el.style.left = Math.random() * 90 + 5 + '%';
+            el.style.setProperty('--duration', (12 + Math.random() * 15) + 's');
+            el.style.animationDelay = (Math.random() * -15) + 's';
+            lanternsContainer.appendChild(el);
+        }
+
+        // 2. Start Logic
+        function startExperience() {
+            document.body.classList.add('lit');
+            const intro = document.getElementById('intro');
+            const card = document.getElementById('cardContainer');
+            
+            intro.style.opacity = '0';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                card.classList.add('show');
+                fireConfetti();
+            }, 800);
+        }
+
+        // 3. Ripple Effect (Touch & Click)
+        function createRipple(x, y) {
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.style.transform = 'translate(-50%, -50%)'; 
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 800);
+        }
+        document.addEventListener('click', e => createRipple(e.pageX, e.pageY));
+
+        // 4. Mobile & Desktop Tilt
+        const card = document.getElementById('tiltCard');
+        
+        // Desktop Mouse Move
+        document.addEventListener('mousemove', (e) => {
+            if(!card.offsetParent) return; 
+            const x = (window.innerWidth / 2 - e.pageX) / 40;
+            const y = (window.innerHeight / 2 - e.pageY) / 40;
+            card.style.transform = `rotateY(${clamp(x)}deg) rotateX(${clamp(y)}deg)`;
+        });
+
+        // Mobile Touch Move (Interactive Tilt)
+        document.addEventListener('touchmove', (e) => {
+            if(!card.offsetParent) return;
+            const touch = e.touches[0];
+            const x = (window.innerWidth / 2 - touch.clientX) / 25;
+            const y = (window.innerHeight / 2 - touch.clientY) / 25;
+            card.style.transform = `rotateY(${clamp(x)}deg) rotateX(${clamp(y)}deg)`;
+        }, { passive: true });
+
+        function clamp(val) { return Math.max(-8, Math.min(8, val)); }
+
+        // 5. Wisdom
+        const wisdoms = [
+            "\"الجنة تحت أقدام الأمهات\"",
+            "\"أمك ثم أمك ثم أمك\"",
+            "\"دعوة الأم لا تُرد\"",
+            "\"قلب الأم مدرسة الطفل\"",
+            "\"Mother is the heartbeat in the home\""
+        ];
+        function revealWisdom() {
+            const box = document.getElementById('wisdomBox');
+            box.classList.remove('visible');
+            setTimeout(() => {
+                box.innerText = wisdoms[Math.floor(Math.random() * wisdoms.length)];
+                box.classList.add('visible');
+            }, 300);
+        }
+
+        // 6. Flower Gift
+        function giftFlower(e) {
+            // Stop propagation so it doesn't trigger ripple directly on top
+            e.stopPropagation();
+            const flowers = ['🌹', '🌷', '💐', '🌺', '🌸'];
+            const flower = flowers[Math.floor(Math.random() * flowers.length)];
+            const el = document.createElement('div');
+            el.innerText = flower;
+            el.className = 'flower-bloom';
+            
+            // Handle both touch and click coordinates
+            const x = e.clientX || (e.touches && e.touches[0].clientX) || window.innerWidth/2;
+            const y = e.clientY || (e.touches && e.touches[0].clientY) || window.innerHeight/2;
+            
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            // Center the bloom on the finger/cursor
+            el.style.marginLeft = '-20px'; 
+            el.style.marginTop = '-20px';
+
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 2000);
+        }
+
+        // 7. Confetti
+        function fireConfetti() {
+            const end = Date.now() + 2000;
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#d4af37', '#fff'] });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#d4af37', '#fff'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        // 8. Dua
+        function sendDua(btn) {
+            const rect = btn.getBoundingClientRect();
+            const el = document.createElement('div');
+            el.innerText = "آمين";
+            el.className = 'ameen-float';
+            el.style.left = (rect.left + rect.width/2 - 20) + 'px';
+            el.style.top = (rect.top - 30) + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 2000);
+            
+            confetti({
+                particleCount: 15, spread: 45,
+                origin: { x: (rect.left + rect.width/2)/window.innerWidth, y: (rect.top + rect.height/2)/window.innerHeight },
+                colors: ['#d4af37', '#fcd34d'], shapes: ['circle'], scalar: 0.8
+            });
+        }
+    </script>
+</body>
+</html>
